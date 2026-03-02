@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grannen Lodge — Helgeland, Norway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Jost:wght@300;400&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ─────────────────────────────────────────
+       RESET & BASE
+    ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+
+    :root {
+      --birch:   #f2ede5;   /* warm off-white — like Norwegian birch interior */
+      --fog:     #e5dfd6;   /* slightly darker parchment */
+      --stone:   #9a9189;   /* muted mid tone */
+      --bark:    #3a342c;   /* deep warm brown */
+      --ink:     #1a1714;   /* near black */
+      --sage:    #79896e;   /* desaturated green */
+      --rule:    #cec8be;   /* thin divider color */
+      --serif:   'Cormorant', 'Cormorant Garamond', Georgia, serif;
+      --sans:    'Jost', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--birch);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { display:block; }
+
+    /* ─────────────────────────────────────────
+       SCROLL REVEAL
+    ───────────────────────────────────────── */
+    .appear {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1.1s cubic-bezier(0.16,1,0.3,1),
+                  transform 1.1s cubic-bezier(0.16,1,0.3,1);
+    }
+    .appear.d1 { transition-delay: .15s; }
+    .appear.d2 { transition-delay: .30s; }
+    .appear.d3 { transition-delay: .45s; }
+    .appear.d4 { transition-delay: .60s; }
+    .appear.in  { opacity:1; transform:none; }
+
+    /* ─────────────────────────────────────────
+       NAV — ghost, becomes white on scroll
+    ───────────────────────────────────────── */
+    #nav {
+      position: fixed; inset: 0 0 auto;
+      z-index: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 32px 52px;
+      transition: background .6s ease, padding .4s ease, box-shadow .4s ease;
+    }
+    #nav.solid {
+      background: rgba(242,237,229,0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 18px 52px;
+      box-shadow: 0 1px 0 rgba(26,23,20,.07);
+    }
+
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-weight: 300;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #fff;
+      text-decoration: none;
+      transition: color .5s;
+    }
+    #nav.solid .nav-logo { color: var(--ink); }
+
+    .nav-links {
+      display: flex; gap: 40px; list-style: none;
+    }
+    .nav-links a {
+      font-size: .63rem;
+      font-weight: 400;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.65);
+      text-decoration: none;
+      transition: color .3s;
+    }
+    #nav.solid .nav-links a { color: var(--stone); }
+    .nav-links a:hover,
+    #nav.solid .nav-links a:hover { color: var(--sage); }
+
+    /* ─────────────────────────────────────────
+       HERO — full viewport, drone photo, centered title
+    ───────────────────────────────────────── */
+    #hero {
+      position: relative;
+      height: 100svh; min-height: 640px;
+      overflow: hidden;
+    }
+    #hero-bg {
+      position: absolute; inset: 0;
+      width: 100%; height: 115%;
+      object-fit: cover; object-position: center 35%;
+      will-change: transform;
+    }
+    .hero-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(10,8,6,.12) 0%,
+        rgba(10,8,6,.0)  30%,
+        rgba(10,8,6,.38) 75%,
+        rgba(10,8,6,.68) 100%
+      );
+    }
+    .hero-content {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-end;
+      padding-bottom: 72px; text-align: center;
+    }
+    .hero-eyebrow {
+      font-size: .6rem;
+      font-weight: 400;
+      letter-spacing: .42em;
+      text-transform: uppercase;
+      color: rgba(242,237,229,.55);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: slideUp 1.4s cubic-bezier(0.16,1,0.3,1) .2s forwards;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(4rem, 10vw, 10rem);
+      line-height: .92;
+      letter-spacing: -.01em;
+      color: #fff;
+      opacity: 0;
+      animation: slideUp 1.6s cubic-bezier(0.16,1,0.3,1) .4s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: rgba(242,237,229,.78);
+    }
+    .hero-sub {
+      margin-top: 28px;
+      font-family: var(--serif);
+      font-size: clamp(1rem, 1.6vw, 1.3rem);
+      font-style: italic;
+      font-weight: 300;
+      color: rgba(242,237,229,.65);
+      letter-spacing: .04em;
+      opacity: 0;
+      animation: slideUp 1.4s cubic-bezier(0.16,1,0.3,1) .75s forwards;
+    }
+    .hero-scroll {
+      position: absolute; bottom: 36px; left: 52px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      opacity: 0;
+      animation: slideUp 1.2s ease 1.4s forwards;
+    }
+    .hero-scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, rgba(255,255,255,.5), transparent);
+      animation: pulse 2.2s ease-in-out 2s infinite;
+    }
+    .hero-scroll-text {
+      font-size: .56rem; letter-spacing: .3em;
+      text-transform: uppercase; color: rgba(255,255,255,.38);
+      writing-mode: vertical-rl;
+    }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:none; }
+    }
+    @keyframes pulse {
+      0%,100% { opacity:.4; } 50% { opacity:1; }
+    }
+
+    /* ─────────────────────────────────────────
+       INTRO — full-width photo + poetic text
+    ───────────────────────────────────────── */
+    #intro {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      min-height: 90vh;
+    }
+    .intro-photo {
+      position: relative; overflow: hidden;
+    }
+    .intro-photo img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      transition: transform 1.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .intro-photo:hover img { transform: scale(1.04); }
+    .intro-text {
+      background: var(--birch);
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 80px 72px 80px 80px;
+    }
+    .eyebrow {
+      font-size: .6rem;
+      font-weight: 400;
+      letter-spacing: .36em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 26px;
+    }
+    .display-heading {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2.4rem, 4vw, 4rem);
+      line-height: 1.08;
+      color: var(--ink);
+    }
+    .display-heading em { font-style: italic; }
+    .thin-rule {
+      width: 1px; height: 52px;
+      background: var(--rule);
+      margin: 36px 0;
+    }
+    .body-copy {
+      font-size: .97rem;
+      line-height: 1.95;
+      color: var(--stone);
+      font-weight: 300;
+    }
+    .body-copy p + p { margin-top: 18px; }
+
+    /* ─────────────────────────────────────────
+       FULL-BLEED ATMOSPHERIC PANELS
+       Each is 100vh with photo + sparse text
+    ───────────────────────────────────────── */
+    .atmo-panel {
+      position: relative;
+      height: 100svh; min-height: 560px;
+      overflow: hidden;
+    }
+    .atmo-panel img {
+      position: absolute; inset: 0;
+      width: 100%; height: 115%;
+      object-fit: cover; object-position: center;
+    }
+    .atmo-panel .scrim-bottom {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom,
+        rgba(10,8,6,.0) 30%, rgba(10,8,6,.65) 100%);
+    }
+    .atmo-panel .scrim-left {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right,
+        rgba(10,8,6,.55) 0%, rgba(10,8,6,.0) 55%);
+    }
+    .atmo-label {
+      position: absolute;
+      bottom: 72px; left: 64px;
+      max-width: 500px;
+    }
+    .atmo-label .eyebrow { color: rgba(242,237,229,.5); margin-bottom:14px; }
+    .atmo-label h2 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2.4rem, 5vw, 5rem);
+      line-height: 1.0;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .atmo-label h2 em { font-style: italic; }
+    .atmo-label p {
+      font-size: .88rem;
+      line-height: 1.85;
+      color: rgba(242,237,229,.68);
+      font-weight: 300;
+      max-width: 400px;
+    }
+
+    /* Top-right label variant */
+    .atmo-label-right {
+      position: absolute;
+      top: 72px; right: 64px;
+      max-width: 420px;
+      text-align: right;
+    }
+    .atmo-label-right .eyebrow { color: rgba(242,237,229,.5); }
+    .atmo-label-right h2 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2.4rem, 5vw, 5rem);
+      line-height: 1.0;
+      color: #fff; margin-bottom: 20px;
+    }
+    .atmo-label-right h2 em { font-style: italic; }
+    .atmo-label-right p {
+      font-size: .88rem; line-height: 1.85;
+      color: rgba(242,237,229,.68); font-weight: 300;
+    }
+
+    /* ─────────────────────────────────────────
+       QUOTE BREAK — centered over photo
+    ───────────────────────────────────────── */
+    .quote-panel {
+      position: relative;
+      height: 75svh; min-height: 460px;
+      overflow: hidden;
+    }
+    .quote-panel img {
+      position: absolute; inset: 0;
+      width: 100%; height: 115%;
+      object-fit: cover; object-position: center 20%;
+    }
+    .quote-panel .scrim-all {
+      position: absolute; inset: 0;
+      background: rgba(10,8,6,.48);
+    }
+    .quote-panel .quote-body {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 40px 48px;
+    }
+    .quote-panel blockquote {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-style: italic;
+      font-size: clamp(1.6rem, 3.2vw, 3.2rem);
+      line-height: 1.45;
+      color: #fff;
+      max-width: 820px;
+    }
+    .quote-panel cite {
+      display: block; margin-top: 30px;
+      font-size: .58rem; letter-spacing: .36em;
+      text-transform: uppercase; font-style: normal;
+      color: rgba(242,237,229,.38);
+    }
+
+    /* ─────────────────────────────────────────
+       DIPTYCH — two equal photos side by side
+    ───────────────────────────────────────── */
+    .diptych {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .diptych > div {
+      overflow: hidden;
+      aspect-ratio: 4/3;
+    }
+    .diptych img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 1s cubic-bezier(0.16,1,0.3,1);
+    }
+    .diptych > div:hover img { transform: scale(1.05); }
+
+    /* ─────────────────────────────────────────
+       TRIPTYCH — three photos
+    ───────────────────────────────────────── */
+    .triptych {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 4px;
+    }
+    .triptych > div {
+      overflow: hidden;
+      aspect-ratio: 3/4;
+    }
+    .triptych > div:first-child { aspect-ratio: 2/3; }
+    .triptych img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 1s cubic-bezier(0.16,1,0.3,1);
+    }
+    .triptych > div:hover img { transform: scale(1.05); }
+
+    /* ─────────────────────────────────────────
+       RETREATS — airy typographic list, one photo
+    ───────────────────────────────────────── */
+    #retreats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 90vh;
+      align-items: stretch;
+    }
+    .retreats-list-col {
+      background: var(--birch);
+      padding: 96px 72px 96px 64px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .retreats-list {
+      margin-top: 48px;
+      border-top: 1px solid var(--rule);
+    }
+    .retreat-row {
+      display: flex; align-items: baseline;
+      gap: 22px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--rule);
+      transition: background .2s;
+    }
+    .retreat-row:hover { background: rgba(121,137,110,.05); padding-left: 8px; }
+    .rn {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      color: var(--rule);
+      flex-shrink: 0; width: 28px;
+    }
+    .rname {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      font-weight: 300;
+      color: var(--ink);
+    }
+    .rname em { font-style: italic; color: var(--stone); font-size:1rem; margin-left:10px; }
+    .retreats-photo-col {
+      overflow: hidden;
+    }
+    .retreats-photo-col img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      transition: transform 1.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .retreats-photo-col:hover img { transform: scale(1.04); }
+
+    /* ─────────────────────────────────────────
+       LODGE NUMBERS — horizontal strip
+    ───────────────────────────────────────── */
+    .lodge-strip {
+      background: var(--fog);
+      padding: 72px 64px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    .lodge-strip-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 24px;
+      flex-wrap: wrap;
+    }
+    .lodge-num-item {
+      text-align: center; flex: 1; min-width: 110px;
+    }
+    .lodge-num-val {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 3vw, 3rem);
+      font-weight: 300;
+      color: var(--ink); line-height: 1;
+    }
+    .lodge-num-lbl {
+      margin-top: 8px;
+      font-size: .6rem; letter-spacing: .22em;
+      text-transform: uppercase; color: var(--stone);
+    }
+    .lodge-strip-divider {
+      width: 1px; height: 44px; background: var(--rule); flex-shrink: 0;
+    }
+
+    /* ─────────────────────────────────────────
+       HORIZONTAL PHOTO SCROLL STRIP
+    ───────────────────────────────────────── */
+    .photo-film {
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      cursor: grab;
+    }
+    .photo-film::-webkit-scrollbar { display:none; }
+    .photo-film:active { cursor: grabbing; }
+    .photo-film-track {
+      display: flex; gap: 4px;
+      height: 480px;
+    }
+    .photo-film-track > div {
+      flex-shrink: 0;
+      height: 100%;
+    }
+    .photo-film-track img {
+      height: 100%; width: auto;
+      object-fit: cover; display: block;
+    }
+
+    /* ─────────────────────────────────────────
+       CONTACT — clean, poetic
+    ───────────────────────────────────────── */
+    #contact {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 80vh;
+    }
+    .contact-photo {
+      overflow: hidden;
+    }
+    .contact-photo img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      transition: transform 1.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .contact-photo:hover img { transform: scale(1.04); }
+    .contact-text {
+      background: var(--bark);
+      display: flex; flex-direction: column;
+      justify-content: center;
+      padding: 80px 72px;
+    }
+    .contact-eyebrow {
+      font-size: .6rem; letter-spacing: .36em;
+      text-transform: uppercase;
+      color: rgba(242,237,229,.35);
+      margin-bottom: 28px;
+    }
+    .contact-heading {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2.2rem, 3.8vw, 3.8rem);
+      line-height: 1.08;
+      color: rgba(242,237,229,.95);
+    }
+    .contact-heading em { font-style: italic; color: rgba(242,237,229,.65); }
+    .contact-thin-rule {
+      width: 1px; height: 52px;
+      background: rgba(242,237,229,.15);
+      margin: 36px 0;
+    }
+    .contact-body {
+      font-size: .93rem; line-height: 1.9;
+      color: rgba(242,237,229,.55); font-weight: 300;
+      max-width: 380px; margin-bottom: 44px;
+    }
+    .contact-link {
+      display: inline-block;
+      font-size: .65rem; font-weight: 400;
+      letter-spacing: .26em; text-transform: uppercase;
+      color: rgba(242,237,229,.7);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(242,237,229,.2);
+      padding-bottom: 4px;
+      transition: color .3s, border-color .3s;
+    }
+    .contact-link:hover {
+      color: rgba(242,237,229,.98);
+      border-color: rgba(242,237,229,.5);
+    }
+    .contact-email {
+      display: block; margin-top: 20px;
+      font-family: var(--serif);
+      font-size: 1.05rem; font-style: italic;
+      color: rgba(242,237,229,.35);
+      text-decoration: none;
+      transition: color .3s;
+    }
+    .contact-email:hover { color: rgba(242,237,229,.65); }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    footer {
+      background: var(--ink);
+      padding: 40px 52px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-logo {
+      font-family: var(--serif);
+      font-weight: 300; font-size: .95rem;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: rgba(242,237,229,.42);
+    }
+    .footer-mid {
+      font-size: .58rem; letter-spacing: .22em;
+      text-transform: uppercase; color: rgba(242,237,229,.22);
+    }
+    .footer-right { font-size: .58rem; color: rgba(242,237,229,.22); }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────── */
+    @media (max-width: 860px) {
+      #nav, #nav.solid { padding: 20px 24px; }
+      .nav-links { display: none; }
+      #intro { grid-template-columns: 1fr; }
+      .intro-photo { aspect-ratio: 4/3; }
+      .intro-text { padding: 56px 24px; }
+      .atmo-label { left:24px; bottom:48px; }
+      .atmo-label-right { right:24px; top:48px; }
+      .diptych { grid-template-columns: 1fr; }
+      .diptych > div { aspect-ratio: 16/9; }
+      .triptych { grid-template-columns: 1fr; }
+      .triptych > div, .triptych > div:first-child { aspect-ratio: 16/9; }
+      #retreats { grid-template-columns: 1fr; }
+      .retreats-photo-col { aspect-ratio: 4/3; }
+      .retreats-list-col { padding: 64px 24px; }
+      .photo-film-track { height: 280px; }
+      #contact { grid-template-columns: 1fr; }
+      .contact-photo { aspect-ratio: 4/3; }
+      .contact-text { padding: 56px 24px; }
+      .lodge-strip { padding: 52px 24px; }
+      .lodge-strip-divider { display: none; }
+      footer { flex-direction: column; gap: 12px; text-align: center; padding: 28px 24px; }
+      .hero-scroll { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ░░ NAV ░░ -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">Grannen Lodge</a>
+    <ul class="nav-links">
+      <li><a href="#intro">The Place</a></li>
+      <li><a href="#activities">Experiences</a></li>
+      <li><a href="#retreats">Retreats</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- ░░ HERO — drone aerial, title bottom-centered ░░ -->
+  <section id="hero">
+    <img id="hero-bg"
+      src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/7764b203-d705-4f2a-903c-92aac301a529/dji_fly_20260221_132212_0097_1771677133621_photo.jpeg"
+      alt="Aerial view — Grannen Lodge, Helgeland coast, Norway"/>
+    <div class="hero-scrim"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Helgeland · Norway · 65°N</p>
+      <h1 class="hero-title">Grannen<br/><em>Lodge</em></h1>
+      <p class="hero-sub">Luxury hideaway in Norwegian nature.</p>
+    </div>
+    <div class="hero-scroll">
+      <div class="hero-scroll-line"></div>
+      <span class="hero-scroll-text">Scroll</span>
+    </div>
+  </section>
+
+  <!-- ░░ INTRO — photo left, poetic text right ░░ -->
+  <section id="intro">
+    <div class="intro-photo appear">
+      <img
+        src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/b97fd4cd-9142-4bc9-a72c-f3025597be78/IMG_9687.jpeg"
+        alt="The light at Grannen Lodge"/>
+    </div>
+    <div class="intro-text">
+      <p class="eyebrow appear">The Place</p>
+      <h2 class="display-heading appear d1">
+        Here it's all<br/>about the <em>light</em>
+      </h2>
+      <div class="thin-rule appear d2"></div>
+      <div class="body-copy appear d2">
+        <p>Grannen Lodge is a luxury retreat on the Helgeland coast with open sea views at the foot of the Heilhornet massif. Surrounded by fjords and untouched nature, it offers silence, space, and comfort.</p>
+        <p>The lodge is perfectly positioned to experience the most beautiful sunsets and the raw power of the open sea — where shifting colours, moving tides, and endless horizons create a constant connection with nature.</p>
+        <p style="font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--bark);margin-top:28px;">
+          Because this summer should be in nature, magical, and all yours.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ FULL-BLEED PANEL 1 — Hiking ░░ -->
+  <div class="atmo-panel appear" id="activities">
+    <img id="panel-hike"
+      src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/2fe5ce79-33f9-4a58-a5bb-07a780649d56/IMG_4927.jpeg"
+      alt="Hiking Heilhornet"/>
+    <div class="scrim-bottom"></div>
+    <div class="scrim-left"></div>
+    <div class="atmo-label appear d1">
+      <p class="eyebrow">Hiking</p>
+      <h2>Trails from<br/><em>your door</em></h2>
+      <p>From peaceful coastal walks to climbing the iconic Heilhornet massif — nature begins right at your door. Spectacular views over the entire Helgeland coast reward every level of effort.</p>
+    </div>
+  </div>
+
+  <!-- ░░ DIPTYCH ░░ -->
+  <div class="diptych">
+    <div class="appear">
+      <img
+        src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/76493802-2863-4493-86eb-4c38f8db181a/IMG_9661.jpg"
+        alt="Grannen Lodge exterior"/>
+    </div>
+    <div class="appear d1">
+      <img
+        src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/7d6971d2-b5db-4cd5-ac24-a82816db19b5/897b94ae-aa6d-4c35-ae43-4b942153b93b.jpg"
+        alt="Interior warmth"/>
+    </div>
+  </div>
+
+  <!-- ░░ FULL-BLEED PANEL 2 — Sea, label top-right ░░ -->
+  <div class="atmo-panel appear">
+    <img id="panel-sea"
+      src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/7440c789-f79d-4f8a-b489-d1b87966ddef/IMG_9582.jpeg"
+      alt="Kayaking on the Helgeland coast"/>
+    <div class="scrim-bottom"></div>
+    <div class="atmo-label-right appear d1">
+      <p class="eyebrow">At the Sea</p>
+      <h2><em>Private</em><br/>shoreline</h2>
+      <p>Your own stretch of the Helgeland coast. Kayaks, SUPs, wetsuits — step into the clear water directly from the property. Complete privacy. Total freedom.</p>
+    </div>
+  </div>
+
+  <!-- ░░ QUOTE BREAK ░░ -->
+  <div class="quote-panel">
+    <img id="quote-img"
+      src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/95fe3c57-0cad-4952-9a17-d84929de085b/IMG_3156.jpg"
+      alt="Sunset over Helgeland"/>
+    <div class="scrim-all"></div>
+    <div class="quote-body">
+      <blockquote class="appear">
+        The forest does not rush, yet everything<br/>is accomplished. Here, you find the space to simply be.
+      </blockquote>
+      <cite class="appear d1">Grannen Lodge · Helgeland · Norway</cite>
+    </div>
+  </div>
+
+  <!-- ░░ FULL-BLEED PANEL 3 — SPA ░░ -->
+  <div class="atmo-panel appear">
+    <img id="panel-spa"
+      src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/b53317fc-599f-4d99-a8c9-97a68ae92999/IMG_9642.jpeg"
+      alt="Outdoor jacuzzi with open sea view"/>
+    <div class="scrim-bottom"></div>
+    <div class="scrim-left"></div>
+    <div class="atmo-label appear d1">
+      <p class="eyebrow">SPA</p>
+      <h2>Sauna &amp;<br/><em>open sea</em></h2>
+      <p>A private sauna and outdoor jacuzzi overlooking the open sea. Step into cold water after the heat. Lie in the sun as your body slowly warms. Surrounded by silence, sea, and sky.</p>
+    </div>
+  </div>
+
+  <!-- ░░ TRIPTYCH ░░ -->
+  <div class="triptych">
+    <div class="appear">
+      <img
+        src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/b5c87745-588c-4ae1-8a1e-1be1482eddec/IMG_1066+kopie.jpeg"
+        alt="Lodge interior"/>
+    </div>
+    <div class="appear d1">
+      <img
+        src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/5fd0cdd8-2d3d-44d4-ac55-c83c212fdd9d/IMG_8491.jpeg"
+        alt="Coastal view"/>
+    </div>
+    <div class="appear d2">
+      <img
+        src="https://assets.tina.io/7148f33e-0420-4a7e-8be6-ec6066254fc5/L1002200.png"
+        alt="Terrace views"/>
+    </div>
+  </div>
+
+  <!-- ░░ LODGE NUMBERS STRIP ░░ -->
+  <div class="lodge-strip">
+    <div class="lodge-strip-inner">
+      <div class="lodge-num-item appear">
+        <div class="lodge-num-val">200 m²</div>
+        <div class="lodge-num-lbl">Living space</div>
+      </div>
+      <div class="lodge-strip-divider"></div>
+      <div class="lodge-num-item appear d1">
+        <div class="lodge-num-val">3</div>
+        <div class="lodge-num-lbl">Bedrooms</div>
+      </div>
+      <div class="lodge-strip-divider"></div>
+      <div class="lodge-num-item appear d1">
+        <div class="lodge-num-val">Sauna</div>
+        <div class="lodge-num-lbl">Private</div>
+      </div>
+      <div class="lodge-strip-divider"></div>
+      <div class="lodge-num-item appear d2">
+        <div class="lodge-num-val">Jacuzzi</div>
+        <div class="lodge-num-lbl">Sea views</div>
+      </div>
+      <div class="lodge-strip-divider"></div>
+      <div class="lodge-num-item appear d2">
+        <div class="lodge-num-val">45 m²</div>
+        <div class="lodge-num-lbl">Training room</div>
+      </div>
+      <div class="lodge-strip-divider"></div>
+      <div class="lodge-num-item appear d3">
+        <div class="lodge-num-val">Kayaks</div>
+        <div class="lodge-num-lbl">Wetsuits + SUPs</div>
+      </div>
+      <div class="lodge-strip-divider"></div>
+      <div class="lodge-num-item appear d3">
+        <div class="lodge-num-val">65°N</div>
+        <div class="lodge-num-lbl">Northern lights</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ HORIZONTAL FILM STRIP — drag to scroll ░░ -->
+  <div class="photo-film" id="film">
+    <div class="photo-film-track" id="film-track">
+      <div><img src="https://assets.tina.io/13d1535a-558f-49ce-8f9a-8604178dcc87/L1002175.png" alt=""/></div>
+      <div><img src="https://assets.tina.io/13d1535a-558f-49ce-8f9a-8604178dcc87/L1002148.png" alt=""/></div>
+      <div><img src="https://assets.tina.io/13d1535a-558f-49ce-8f9a-8604178dcc87/L1002162.png" alt=""/></div>
+      <div><img src="https://assets.tina.io/7148f33e-0420-4a7e-8be6-ec6066254fc5/L1002213.png" alt=""/></div>
+      <div><img src="https://assets.tina.io/13d1535a-558f-49ce-8f9a-8604178dcc87/L1002186.png" alt=""/></div>
+      <div><img src="https://assets.tina.io/13d1535a-558f-49ce-8f9a-8604178dcc87/L1002194.png" alt=""/></div>
+      <div><img src="https://assets.tina.io/13d1535a-558f-49ce-8f9a-8604178dcc87/L1002196.png" alt=""/></div>
+      <div><img src="https://assets.tina.io/13d1535a-558f-49ce-8f9a-8604178dcc87/L1002202.png" alt=""/></div>
+      <div><img src="https://assets.tina.io/13d1535a-558f-49ce-8f9a-8604178dcc87/L1002204.png" alt=""/></div>
+    </div>
+  </div>
+
+  <!-- ░░ RETREATS — typographic list + photo ░░ -->
+  <section id="retreats">
+    <div class="retreats-list-col">
+      <p class="eyebrow appear">Ways to Gather</p>
+      <h2 class="display-heading appear d1">Eight ways<br/>to use<br/><em>the island</em></h2>
+      <div class="retreats-list appear d2">
+        <div class="retreat-row">
+          <span class="rn">01</span>
+          <span class="rname">School Camps <em>education outdoors</em></span>
+        </div>
+        <div class="retreat-row">
+          <span class="rn">02</span>
+          <span class="rname">Outdoor Education <em>nature as teacher</em></span>
+        </div>
+        <div class="retreat-row">
+          <span class="rn">03</span>
+          <span class="rname">Team Retreats <em>away from the office</em></span>
+        </div>
+        <div class="retreat-row">
+          <span class="rn">04</span>
+          <span class="rname">Creative Retreats <em>silence &amp; light</em></span>
+        </div>
+        <div class="retreat-row">
+          <span class="rn">05</span>
+          <span class="rname">Therapy &amp; Reflection <em>private space</em></span>
+        </div>
+        <div class="retreat-row">
+          <span class="rn">06</span>
+          <span class="rname">Community Weekends <em>shared stories</em></span>
+        </div>
+        <div class="retreat-row">
+          <span class="rn">07</span>
+          <span class="rname">Digital Detox <em>unplug entirely</em></span>
+        </div>
+        <div class="retreat-row">
+          <span class="rn">08</span>
+          <span class="rname">Friends &amp; Family <em>the open sea</em></span>
+        </div>
+      </div>
+    </div>
+    <div class="retreats-photo-col appear">
+      <img
+        src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/2c144edd-a340-4cef-a180-3098f3a90bd3/IMG_8332.jpeg"
+        alt="Gathering at Grannen Lodge"/>
+    </div>
+  </section>
+
+  <!-- ░░ CONTACT ░░ -->
+  <section id="contact">
+    <div class="contact-photo appear">
+      <img
+        src="https://images.squarespace-cdn.com/content/v1/699748f88b722648e75d229c/7764b203-d705-4f2a-903c-92aac301a529/dji_fly_20260221_132212_0097_1771677133621_photo.jpeg"
+        alt="Aerial — Grannen Lodge, Helgeland"/>
+    </div>
+    <div class="contact-text">
+      <p class="contact-eyebrow appear">Request Information</p>
+      <h2 class="contact-heading appear d1">
+        Let's plan<br/>something<br/><em>meaningful</em>
+      </h2>
+      <div class="contact-thin-rule appear d2"></div>
+      <p class="contact-body appear d2">
+        We operate with a personal touch. Tell us about your group, your vision, your dates — and we'll find the right way to make it happen together.
+      </p>
+      <a href="mailto:hello@grannenlodge.com" class="contact-link appear d3">Write to us</a>
+      <a href="mailto:hello@grannenlodge.com" class="contact-email appear d3">hello@grannenlodge.com</a>
+    </div>
+  </section>
+
+  <!-- ░░ FOOTER ░░ -->
+  <footer>
+    <div class="footer-logo">Grannen Lodge</div>
+    <div class="footer-mid">65°08′N 12°43′E · Helgeland, Norway</div>
+    <div class="footer-right">© 2026 Grannen Lodge</div>
+  </footer>
+
+  <!-- ░░ SCRIPTS ░░ -->
+  <script>
+    /* Nav */
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('solid', window.scrollY > 60);
+    }, { passive: true });
+
+    /* Parallax on full-bleed panels + hero */
+    const heroBg = document.getElementById('hero-bg');
+    const panelImgs = [
+      { el: document.getElementById('panel-hike'), rate: 0.22 },
+      { el: document.getElementById('panel-sea'),  rate: 0.22 },
+      { el: document.getElementById('panel-spa'),  rate: 0.22 },
+      { el: document.getElementById('quote-img'),  rate: 0.18 },
+    ];
+
+    window.addEventListener('scroll', () => {
+      const s = window.scrollY;
+      /* hero parallax */
+      if (s < window.innerHeight * 1.3)
+        heroBg.style.transform = `translateY(${s * 0.28}px)`;
+
+      /* panel parallax */
+      panelImgs.forEach(({ el, rate }) => {
+        if (!el) return;
+        const rect = el.closest('.atmo-panel, .quote-panel').getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          const progress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+          el.style.transform = `translateY(${(progress - 0.5) * -80 * rate / 0.22}px)`;
+        }
+      });
+    }, { passive: true });
+
+    /* Scroll reveal */
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.07, rootMargin: '0px 0px -20px 0px' });
+    document.querySelectorAll('.appear').forEach(el => io.observe(el));
+
+    /* Draggable film strip */
+    const film = document.getElementById('film');
+    let isDown = false, startX, scrollLeft;
+    film.addEventListener('mousedown', e => {
+      isDown = true; film.classList.add('active');
+      startX = e.pageX - film.offsetLeft;
+      scrollLeft = film.scrollLeft;
+    });
+    film.addEventListener('mouseleave', () => { isDown = false; });
+    film.addEventListener('mouseup',    () => { isDown = false; });
+    film.addEventListener('mousemove', e => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - film.offsetLeft;
+      film.scrollLeft = scrollLeft - (x - startX) * 1.4;
+    });
+  </script>
+</body>
+</html>
